@@ -5,7 +5,7 @@ import re
 
 summary = ""
 
-# Configuration for 0.3.1 version device
+# Configuration for 0.5 version device
 
 # xfel configurations
 
@@ -31,7 +31,7 @@ xfel_config = {
 }
 
 # put devicetree path here
-dt_file = "firmware/devicetree-0.3.dts"
+dt_file = "firmware/devicetree-0.6.dts"
 
 # delete_node path nodename
 # insert_node path node_path
@@ -46,34 +46,75 @@ dt_file = "firmware/devicetree-0.3.dts"
 # ["delete_prop", "/soc/spi@1c05000", "status"]
 # ["insert_prop", "/soc/spi@1c05000", "status", StringList(["okay"])] like this
 
+
 patchlist = [
 ]
 
-patchlist_laowang = [
-    ["insert_prop","/soc/lcd-controller@1c0c000","srgn,swap-b-r",None],
-]
-
+#老王
+# 老王也使用瀚彩初始化。
 def laowang_patch() -> None:
-        global patchlist,summary
-        print("您已选择老王屏幕")
-        summary = "屏幕型号: " + "老王" + "\n"
-        for item in patchlist_laowang:
-            patchlist.append(item)
+    
+    patchlist_laowang = [
+    ["insert_prop","/soc/lcd-controller@1c0c000","srgn,swap-b-r",None],
+    ["delete_node","/","st7701initseq"],
+    ["insert_node","/","dts/st7701_initseq/st7701_hannstar.dtsa"],
+    #V0.5 workaround
+    ["delete_prop","/st7701initseq","cs-gpios"],
+    ["insert_prop","/st7701initseq","cs-gpios",CellArray([LabelReference("pio"),4,11,0])],
+    ]
 
-def non_laowang_patch() -> None:
-        global patchlist,summary
-        print("您已选择非老王屏幕")
-        summary = "屏幕型号: " + "非老王" + "\n"
-        # no extra patch for non-laowang screen
+    global patchlist,summary
+    print("您已选择老王屏幕")
+    summary = "屏幕型号: " + "老王" + "\n"
+    for item in patchlist_laowang:
+        patchlist.append(item)
+
+#翰彩
+def hannstar_patch() -> None:
+
+    patchlist_hannstar = [
+    ["delete_node","/","st7701initseq"],
+    ["insert_node","/","dts/st7701_initseq/st7701_hannstar.dtsa"],
+    #V0.5 workaround
+    ["delete_prop","/st7701initseq","cs-gpios"],
+    ["insert_prop","/st7701initseq","cs-gpios",CellArray([LabelReference("pio"),4,11,0])],
+    ]
+
+    global patchlist,summary
+    print("您已选择翰彩屏幕")
+    summary = "屏幕型号: " + "翰彩" + "\n"
+    for item in patchlist_hannstar:
+        patchlist.append(item)
+
+#京东方
+def boe_patch() -> None:
+
+    patchlist_boe = [
+    ["delete_node","/","st7701initseq"],
+    ["insert_node","/","dts/st7701_initseq/st7701_BOE.dtsa"],
+    #V0.5 workaround
+    ["delete_prop","/st7701initseq","cs-gpios"],
+    ["insert_prop","/st7701initseq","cs-gpios",CellArray([LabelReference("pio"),4,11,0])],
+    ]
+
+    global patchlist,summary
+    print("您已选择京东方屏幕")
+    summary = "屏幕型号: " + "京东方" + "\n"
+    for item in patchlist_boe:
+        patchlist.append(item)
+
+
 
 screen_models = [
     "老王",
-    "非老王",
+    "翰彩",
+    "京东方",
 ]
 
 screen_models_cb = [
     laowang_patch,
-    non_laowang_patch,
+    hannstar_patch,
+    boe_patch,
 ]
 
 # will be called devicetree patcher
@@ -82,7 +123,7 @@ def patch():
     global patchlist,summary
     # put screen selection logic here
     # simply append to patchlist based on selection
-    print("您已选择0.3版本设备")
+    print("您已选择0.6版本设备")
     print("准备修补设备树...")
 
 
@@ -130,6 +171,13 @@ def patch():
                           "/soc/spi@1c05000/spi-nand@0/partitions/partition@3",
                           "reg",
                            CellArray([int(0x620000), rootfs_size])])
+        
+    input_usb = input("是否启用USB高速模式？(输入y启用 回车关闭): ").strip().lower()
+    if input_usb == 'y':
+        patchlist.append(["insert_prop","/soc/usb@1c13000","srgn,usb-hs-enabled",None])
+        summary += "USB高速模式: 启用\n"
+    else:
+        summary += "USB高速模式: 关闭\n"
 
     return patchlist,dt_file,summary
     
