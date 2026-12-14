@@ -4,4 +4,6 @@ config BR2_PACKAGE_EPASS_DRM_APP
 	help
 	  Electronic Pass main program.
 
-	  https://github.com/rhodesepass/drm_app_neo
+	  Source is vendored in this package at commit 550f657 (local drm_app_neo
+	  commit); the upstream rhodesepass/drm_app_neo does not contain it.
+	  See PROVENANCE.md.
