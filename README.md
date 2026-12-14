@@ -11,7 +11,9 @@ LAN MQTT 状态；X2D 目前只做纯云端状态（本地流后续接）。
 - 显示：竖屏仪表盘；90/270 横屏全屏摄像头 + 右上浮窗；UI 元素单独旋转
 - 交互：纯监控，默认 `keys_enable=0`，不接按键
 
-![A1 监控界面](docs/screenshots/bambu_a1_health.png)
+![UI mock](docs/screenshots/bambu_panel_mock.png)
+
+> 真实打印机/房间实拍图已从仓库移除；保留的是 mock UI 与启动图。
 
 ## 文档索引
 
@@ -22,7 +24,7 @@ LAN MQTT 状态；X2D 目前只做纯云端状态（本地流后续接）。
 | [docs/bambu_decode_bench.md](docs/bambu_decode_bench.md) | JPEG 解码上限/4K/1440p 实测 |
 | [docs/x2d_local_stream_plan.md](docs/x2d_local_stream_plan.md) | X2D RTSPS:322/H.264 预研与实测顺序 |
 | [docs/long_run_test.md](docs/long_run_test.md) | 24h 连续运行实测、日志摘取与判定 |
-| [docs/screenshots/](docs/screenshots/) | 竖屏/横屏/启动图/云端回退截图 |
+| [docs/screenshots/](docs/screenshots/) | mock UI / 启动图（实拍图已移除） |
 | [package/bambu_panel/src/bambulab.txt.example](package/bambu_panel/src/bambulab.txt.example) | 配置模板 |
 
 ## 构建
@@ -120,13 +122,7 @@ tls_verify=0             # 局域网自签名证书
 - 浮窗位置由 `window_corner` 控制；浮窗走 ARGB8888 plane，像素级 alpha（背景 80%、圆角透明）；
 - UI 不做整屏软件旋转；元素按方向单独旋转/重排。
 
-横屏 90：
-
-![横屏 90](docs/screenshots/bambu_landscape_90_argb.png)
-
-横屏 270：
-
-![横屏 270](docs/screenshots/bambu_landscape_270.png)
+横屏 90/270 的实拍截图已从仓库移除；方向/浮窗行为见上方说明。
 
 ### 云端登录 / 回退
 
